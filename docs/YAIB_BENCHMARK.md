@@ -431,6 +431,30 @@ waits for its job (capped at six hours), and then starts the 25 runs, which queu
 the heavy lock. The Forge worker's queue deadline would otherwise pass before the
 benchmark's baselines finish. If the sweep fails, nothing is released and nothing starts.
 
+## Forge campaign yaib-eicu-2: a frozen blend, scored once
+
+Forge's YAIB lane ran an agent-driven search on the development runs 0:0 and 0:1 only.
+Its gate chose a blend, and the blend was frozen
+([selection](../artifacts/yaib/forge_yaib_eicu_2_selection.json)) before any of its test
+runs were scored. It weighs three LightGBM members, each trained on the `rich` features
+read from the trend matrix:
+
+| Member | Weight | What it is |
+| --- | --- | --- |
+| `alloy_seedbag3_diagnostic` | 5/9 | Alloy's settings, three boosters at different seeds, averaged |
+| `ewm_regularized_capacity` | 2/9 | adds the `ewm` family; 191 leaves, at least 600 rows per leaf, L2 20, feature fraction 0.4 |
+| `ewm_ratios_fraction40` | 2/9 | adds the `ewm` and `ratios` families; Alloy's settings with feature fraction 0.4 |
+
+On validation, cross-fitted between the two runs, it scored AUROC 0.8055 and 0.8153.
+That is a lead of +0.0047 over the mean of Alloy's three seed refits, against a bar of
+0.0037 that grew with the 44 candidates tried. Seed-bagged Alloy alone leads by
++0.0038, so most of the gain is averaging. These scores come from repeated selection on
+the same two runs, so they are optimistic. The 25 runs decide.
+
+`yaib_final` scores each member's 25 runs with the same code as Alloy's, resuming their
+development fits, and combines the test predictions with the frozen weights. The result is
+compared with Alloy's 25 runs, paired by run.
+
 ## Genuine bounded LightGBM input
 
 A Python row adapter with `__getitem__` is not automatically a `lightgbm.Sequence`.
