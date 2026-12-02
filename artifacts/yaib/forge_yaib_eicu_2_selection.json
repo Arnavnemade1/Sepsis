@@ -1,0 +1,169 @@
+{
+ "chosen": "ensemble_r004",
+ "chosen_mean_val_auroc": 0.8103900141118557,
+ "ensemble": {
+  "cross_fitted": {
+   "0:0": 0.8054708141707784,
+   "0:1": 0.8153092140529331
+  },
+  "plans": {
+   "alloy_seedbag3_diagnostic": {
+    "configs": {
+     "alloy_seedbag3_diagnostic": {
+      "bagging_fraction": 0.7,
+      "early_stopping": 150,
+      "extra_trees": false,
+      "feature_fraction": 0.3,
+      "lambda_l2": 10.0,
+      "learning_rate": 0.03,
+      "max_rounds": 3000,
+      "min_child_samples": 400,
+      "num_leaves": 127,
+      "path_smooth": 0.0,
+      "seeds": 3,
+      "unbalanced": true
+     }
+    },
+    "feature_set": "rich",
+    "matrix_from": "trend",
+    "reference": {
+     "name": "-"
+    },
+    "seed": 1234
+   },
+   "ewm_ratios_fraction40": {
+    "configs": {
+     "ewm_ratios_fraction40": {
+      "bagging_fraction": 0.7,
+      "early_stopping": 150,
+      "extra_trees": false,
+      "families": [
+       "ewm",
+       "ratios"
+      ],
+      "feature_fraction": 0.4,
+      "lambda_l2": 10.0,
+      "learning_rate": 0.03,
+      "max_rounds": 3000,
+      "min_child_samples": 400,
+      "num_leaves": 127,
+      "path_smooth": 0.0,
+      "unbalanced": true
+     }
+    },
+    "feature_set": "rich",
+    "matrix_from": "trend",
+    "reference": {
+     "name": "-"
+    },
+    "seed": 1234
+   },
+   "ewm_regularized_capacity": {
+    "configs": {
+     "ewm_regularized_capacity": {
+      "bagging_fraction": 0.7,
+      "early_stopping": 150,
+      "extra_trees": false,
+      "families": [
+       "ewm"
+      ],
+      "feature_fraction": 0.4,
+      "lambda_l2": 20.0,
+      "learning_rate": 0.03,
+      "max_rounds": 3000,
+      "min_child_samples": 600,
+      "num_leaves": 191,
+      "path_smooth": 0.0,
+      "unbalanced": true
+     }
+    },
+    "feature_set": "rich",
+    "matrix_from": "trend",
+    "reference": {
+     "name": "-"
+    },
+    "seed": 1234
+   }
+  },
+  "sets": {
+   "ensemble_r004__set0": {
+    "model_seed": 0,
+    "val": {
+     "0:0": 0.8061458204251764,
+     "0:1": 0.8148990757090504
+    }
+   },
+   "ensemble_r004__set1": {
+    "model_seed": 1000,
+    "val": {
+     "0:0": 0.8056624709954086,
+     "0:1": 0.8155182243366453
+    }
+   },
+   "ensemble_r004__set2": {
+    "model_seed": 2000,
+    "val": {
+     "0:0": 0.8046041510917502,
+     "0:1": 0.8155103421131037
+    }
+   }
+  },
+  "weights": {
+   "alloy_seedbag3_diagnostic": 0.5555555555555556,
+   "ewm_ratios_fraction40": 0.2222222222222222,
+   "ewm_regularized_capacity": 0.2222222222222222
+  },
+  "weights_by_run": {
+   "0:0": {
+    "alloy_seedbag3_diagnostic": 0.5454545454545454,
+    "ewm_ratios_fraction40": 0.2727272727272727,
+    "ewm_regularized_capacity": 0.18181818181818182
+   },
+   "0:1": {
+    "alloy_seedbag3_diagnostic": 0.5,
+    "ewm_regularized_capacity": 0.25,
+    "smooth_trends": 0.25
+   }
+  }
+ },
+ "lead_over_reference": 0.004733689800826113,
+ "note": "validation AUROC only; weights chosen on validation predictions, each run's on the other run; no test metric of any candidate was computed into these files",
+ "plan": {
+  "campaign": {
+   "best_member_lead": 0.003811244033115113,
+   "candidates_tried": 44,
+   "gate": "beats the reference on both runs; mean lead over the reference's refit mean > the larger of min_gain + 0.0005 x log2(candidates tried, screened ones included, an ensemble counting each member it chose from) and Z standard errors of the lead; at least two seed fits; an ensemble must also beat its best member by one standard error",
+   "noise_sd": 0.0009378180996738256,
+   "reference_fits": 3,
+   "sets": 3
+  },
+  "min_gain": 0.00373,
+  "question": "Forge campaign yaib-eicu-2: the blend its gate chose on YAIB eICU",
+  "reference": {
+   "feature_set": "rich",
+   "name": "alloy",
+   "recorded_val_auroc": {
+    "0:0": 0.8008565840438016,
+    "0:1": 0.8111362863314198
+   },
+   "settings": {
+    "bagging_fraction": 0.7,
+    "early_stopping": 150,
+    "feature_fraction": 0.3,
+    "lambda_l2": 10.0,
+    "learning_rate": 0.03,
+    "min_child_samples": 400,
+    "num_leaves": 127,
+    "unbalanced": true
+   },
+   "source": "Alloy refitted by this campaign at 3 LightGBM seeds, mean per run",
+   "val_auroc": {
+    "0:0": 0.800515930617607,
+    "0:1": 0.8107967180044523
+   }
+  },
+  "stage2_runs": "0:0,0:1"
+ },
+ "src": "/srv/aegis/sepsis-yaib-v4-b61314d",
+ "work": "/work/forge-yaib-eicu-2"
+}
