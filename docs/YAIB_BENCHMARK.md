@@ -455,6 +455,11 @@ the same two runs, so they are optimistic. The 25 runs decide.
 development fits, and combines the test predictions with the frozen weights. The result is
 compared with Alloy's 25 runs, paired by run.
 
+**Status: scoring in progress.** The first member, `alloy_seedbag3_diagnostic`, has
+finished 22 of its 25 runs, at about 1.3 worker hours a run, with no errors. The two
+`ewm` members follow it; each takes a little over half an hour a run. No test score of
+the blend exists until all three finish, so none is reported here yet.
+
 ## Genuine bounded LightGBM input
 
 A Python row adapter with `__getitem__` is not automatically a `lightgbm.Sequence`.
