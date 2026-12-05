@@ -455,10 +455,33 @@ the same two runs, so they are optimistic. The 25 runs decide.
 development fits, and combines the test predictions with the frozen weights. The result is
 compared with Alloy's 25 runs, paired by run.
 
-**Status: scoring in progress.** The first member, `alloy_seedbag3_diagnostic`, has
-finished 22 of its 25 runs, at about 1.3 worker hours a run, with no errors. The two
-`ewm` members follow it; each takes a little over half an hour a run. No test score of
-the blend exists until all three finish, so none is reported here yet.
+### The 25 runs
+
+All three members finished with no errors. The blend's test result over the 25 runs is
+**0.8078 mean AUROC** and **0.0684 mean AUPRC**, against Alloy's 0.8032 and 0.0661 on the
+same runs and splits. The aggregate is on the worker at
+`/srv/aegis/forge-yaib/yaib-eicu-2/final/final.json`; the predictions stay in the lake.
+
+| Model | Test AUROC | Test AUPRC | AUROC minus Alloy's, paired by run | Runs above Alloy |
+| --- | --- | --- | --- | --- |
+| Alloy (`rich`, `deep_unbalanced`) | 0.8032 | 0.0661 | | |
+| `alloy_seedbag3_diagnostic` alone | 0.8067 | 0.0680 | +0.0036 | 25 of 25 |
+| `ewm_ratios_fraction40` alone | 0.8029 | 0.0661 | -0.0003 | 9 of 25 |
+| `ewm_regularized_capacity` alone | 0.8034 | 0.0651 | +0.0002 | 14 of 25 |
+| **The blend** | **0.8078** | **0.0684** | **+0.0046** | **25 of 25** |
+
+Paired by run, the blend's AUROC gain is +0.0046 (smallest +0.0033, largest +0.0068;
+t interval over the 25 differences 0.0042 to 0.0050). Its AUPRC gain is +0.0023
+(smallest +0.0005, 25 of 25 runs; interval 0.0020 to 0.0027). The gain holds in every
+repetition, from +0.0038 to +0.0056 AUROC. The 25 runs share patients across folds and
+repetitions, so the t interval treats them as more independent than they are; the
+25-of-25 count and the smallest per-run gain are the plainer evidence.
+
+The test result matches validation: +0.0046 here against a +0.0047 validation lead.
+Seed bagging gives most of it (+0.0036). The two `ewm` members are no better than Alloy
+on their own, but blending them in adds about +0.0010 more. A stay-level paired bootstrap,
+as used for the YAIB baselines, and the long-stay subgroup have not been run for the
+blend yet.
 
 ## Genuine bounded LightGBM input
 
