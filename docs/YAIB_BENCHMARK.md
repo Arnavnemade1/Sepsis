@@ -106,8 +106,26 @@ The interval excludes zero, so on this protocol our model is better than YAIB's 
 | LightGBM | 0.7609 | 0.0490 | +0.042 (0.040 to 0.045) | 25 of 25 | +0.036 |
 | Logistic regression | 0.7120 | 0.0283 | +0.091 (0.087 to 0.096) | 25 of 25 | +0.086 |
 
-These are the only two baselines run so far. The GRU, YAIB's best published eICU model
-(0.774), has not been run, so there is no paired claim against it or the other deep models.
+These are the only two baselines with a paired result so far. The GRU, YAIB's best published
+eICU model (0.774), is being run; there is no paired claim against it or the other deep models
+yet.
+
+**GRU, in progress.** YAIB af9a5b3 saves per-hour test predictions only for its ML models, so
+`backend/ml/scripts/yaib_dl_baseline.py` records YAIB's own test pass and writes
+`pred_indicators.csv`. Its test loader drops the last partial batch of stays, so the driver
+scores those with the same tested model, and the file covers every labelled test hour. Full eICU
+does not fit the 7.6 GB worker with YAIB's padded item cache (the first probe swapped for an hour
+without a training step), so the run binds `train_common.ram_cache=False`, YAIB's own setting.
+`deploy/physionet/yaib_gru_check.sh` gates both on the eICU demo: in all 5 runs the test AUC with
+the cache off equals stock YAIB's with it on, and the AUROC recomputed from the saved rows YAIB
+scored equals YAIB's logged test AUC (differences under 1e-7). A demo run with a small batch also
+exercised the dropped-stay path (52 of 180 stays scored by the driver).
+
+One full-eICU probe (repetition 0, fold 0; `deploy/physionet/yaib_gru_run.sh`) scored a test
+AUROC of 0.773 on all 1,280,999 test hours, against 0.811 for the yaib-eicu-2 blend and 0.807 for
+Alloy on the same run. It took 1.6 hours (1 h 36 min training, 1.5 min preprocessing) at 7 GB
+plus 5 GB swap. That is one run, not a paired result. The 25 runs and the paired patient
+bootstrap against the blend and Alloy are running.
 
 During that run, `deploy/physionet/yaib_compress_preds.sh` gzips LightGBM's prediction files
 once its paired aggregate exists, to make disk room for logistic regression. Re-running the
