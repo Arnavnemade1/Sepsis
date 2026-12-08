@@ -106,11 +106,10 @@ The interval excludes zero, so on this protocol our model is better than YAIB's 
 | LightGBM | 0.7609 | 0.0490 | +0.042 (0.040 to 0.045) | 25 of 25 | +0.036 |
 | Logistic regression | 0.7120 | 0.0283 | +0.091 (0.087 to 0.096) | 25 of 25 | +0.086 |
 
-These are the only two baselines with a paired result so far. The GRU, YAIB's best published
-eICU model (0.774), is being run; there is no paired claim against it or the other deep models
-yet.
+The GRU, YAIB's best published eICU model (0.774), has now run all 25 runs on the same
+patients and splits (below). The other deep models (LSTM, TCN, Transformer) have not been run.
 
-**GRU, in progress.** YAIB af9a5b3 saves per-hour test predictions only for its ML models, so
+**GRU.** YAIB af9a5b3 saves per-hour test predictions only for its ML models, so
 `backend/ml/scripts/yaib_dl_baseline.py` records YAIB's own test pass and writes
 `pred_indicators.csv`. Its test loader drops the last partial batch of stays, so the driver
 scores those with the same tested model, and the file covers every labelled test hour. Full eICU
@@ -121,11 +120,22 @@ the cache off equals stock YAIB's with it on, and the AUROC recomputed from the 
 scored equals YAIB's logged test AUC (differences under 1e-7). A demo run with a small batch also
 exercised the dropped-stay path (52 of 180 stays scored by the driver).
 
-One full-eICU probe (repetition 0, fold 0; `deploy/physionet/yaib_gru_run.sh`) scored a test
-AUROC of 0.773 on all 1,280,999 test hours, against 0.811 for the yaib-eicu-2 blend and 0.807 for
-Alloy on the same run. It took 1.6 hours (1 h 36 min training, 1.5 min preprocessing) at 7 GB
-plus 5 GB swap. That is one run, not a paired result. The 25 runs and the paired patient
-bootstrap against the blend and Alloy are running.
+All 25 runs finished with no errors (`deploy/physionet/yaib_gru_run.sh`, MODE=full; 38 worker
+hours, about 1.5 hours a run, 7 GB plus at most 9.9 GB swap). YAIB's GRU, rerun on our
+regenerated cohort, scored a mean test AUROC of **0.767** (range 0.752 to 0.781), close to its
+published 0.774. Unlike LightGBM (0.761 rerun against 0.691 published), it did not gain from the
+rerun.
+
+| Run by run, 25 runs | Mean test AUROC | Minus the GRU's | Runs above the GRU | Smallest gap in a run |
+|---|---|---|---|---|
+| YAIB's GRU (rerun) | 0.767 | | | |
+| Alloy | 0.803 | +0.036 | | |
+| yaib-eicu-2 blend | 0.808 | +0.041 | 25 of 25 | +0.031 |
+
+The blend's AUROC is higher than the GRU's on every one of the 25 runs, including all five runs
+of repetition 3, where every model scores lowest (blend 0.794 to 0.798, GRU 0.752 to 0.756). The
+paired patient bootstrap (1,000 resamples, the same statistic as the LightGBM and logistic
+regression comparisons) is running for the blend and for Alloy; its intervals will be added here.
 
 During that run, `deploy/physionet/yaib_compress_preds.sh` gzips LightGBM's prediction files
 once its paired aggregate exists, to make disk room for logistic regression. Re-running the
