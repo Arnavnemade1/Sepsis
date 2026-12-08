@@ -17,7 +17,7 @@ stay) and, for the two extra sepsis definitions, Table 6.
 
 | Wave | Database · task | Bar (best published) | Where we stand |
 | --- | --- | --- | --- |
-| 1 | eICU · sepsis | AUROC 77.4 (GRU) | 80.8 over 25 runs; GRU rerun on the same patients 76.7, ours higher on 25 of 25 runs; bootstrap running |
+| 1 | eICU · sepsis | AUROC 77.4 (GRU) | 80.8 over 25 runs; GRU rerun on the same patients 76.7; ours +4.1 [3.8, 4.4] paired, higher on 25 of 25 runs |
 | 1 | MIMIC-IV · sepsis | AUROC 83.6 (GRU) | Alloy +2.8 over YAIB's LightGBM rerun, paired; GRU rerun not started |
 | 2 | eICU · ICU mortality | AUROC 86.0 (GRU) | |
 | 2 | MIMIC-IV · ICU mortality | AUROC 87.7 (LightGBM) | |
