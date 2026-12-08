@@ -135,7 +135,9 @@ rerun.
 The blend's AUROC is higher than the GRU's on every one of the 25 runs, including all five runs
 of repetition 3, where every model scores lowest (blend 0.794 to 0.798, GRU 0.752 to 0.756). The
 paired patient bootstrap (1,000 resamples, the same statistic as the LightGBM and logistic
-regression comparisons) is running for the blend and for Alloy; its intervals will be added here.
+regression comparisons) gives the blend **+0.041 AUROC, 95% CI 0.038 to 0.044** over YAIB's GRU.
+The interval excludes zero, so on this protocol the blend is better than YAIB's GRU, its best
+published eICU model. Alloy's bootstrap against the GRU is running.
 
 During that run, `deploy/physionet/yaib_compress_preds.sh` gzips LightGBM's prediction files
 once its paired aggregate exists, to make disk room for logistic regression. Re-running the
