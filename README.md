@@ -710,6 +710,7 @@ Datasets are never committed. Each one is redistributed only by its own source.
 | [CONFORMAL](docs/CONFORMAL.md) | The alarm's third state, and why its guarantee does not travel |
 | [SUBGROUP_AUDIT](docs/SUBGROUP_AUDIT.md) | Who the detector serves worse |
 | [INTEROP](docs/INTEROP.md) | Plugging into a hospital: mappings earned on evidence, what CinC's own columns hide, and a registered fault benchmark with two missed bars |
+| [POLICY_BRIEFING](docs/POLICY_BRIEFING.md) | What we tell government offices: the sourced evidence, what isn't done, what we ask for and what we provide |
 | [FALSIFICATION](docs/FALSIFICATION.md) | What was actually invented here, and proving the checks can fail |
 | [SCALE](docs/SCALE.md) | How many beds the OS runs, and what gives way first |
 | [LAB](docs/LAB.md) | The agent research plane and its locked gate |
