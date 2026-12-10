@@ -719,6 +719,7 @@ Datasets are never committed. Each one is redistributed only by its own source.
 | [HOST_RESPONSE_NULL](docs/HOST_RESPONSE_NULL.md) | Gene expression across cohorts: bar missed |
 | [SEQUENCE_PATIENT_NULL](docs/SEQUENCE_PATIENT_NULL.md) | Patient supervision on a sequence model: refused |
 | [HDC_MEMBER_NULL](docs/HDC_MEMBER_NULL.md) | HDC case retrieval as a stack member: registered null, and a stacking-test flaw its noise control caught |
+| [ROADMAP](docs/ROADMAP.md) | The plan from the benchmark win to a hospital pilot: the sweep, the clinical evidence gaps, our own GRU, monitoring, silent-mode pilot |
 | [ALGORITHM_ROADMAP](docs/ALGORITHM_ROADMAP.md) · [AERIS_RESEARCH](docs/AERIS_RESEARCH.md) | What comes next, with falsifiable success criteria |
 | [TACTICAL_SPHERE_FRONTEND](docs/TACTICAL_SPHERE_FRONTEND.md) | The design spec for the tactical console |
 | [REPO_MAP](docs/REPO_MAP.md) | Which paths are production, which are research and which are history |
