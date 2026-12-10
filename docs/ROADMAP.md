@@ -1,0 +1,89 @@
+# Roadmap: from a benchmark win to a hospital
+
+AegisOS now beats every model published on the field's public ICU sepsis benchmark, including
+the benchmark authors' best model rerun on the same patients ([YAIB_BENCHMARK](YAIB_BENCHMARK.md)).
+That shows the model ranks patients well. It doesn't yet show that it works at a new hospital,
+serves every patient group equally, warns before treatment starts, or helps clinicians without
+burying them in alerts. This plan is the work that answers those questions, in order.
+
+Model-level ideas with their own success criteria live in
+[ALGORITHM_ROADMAP](ALGORITHM_ROADMAP.md). The benchmark sweep is in
+[YAIB_SWEEP_PLAN](YAIB_SWEEP_PLAN.md).
+
+## Where we stand
+
+| Done | Open |
+|---|---|
+| 0.808 AUROC on YAIB eICU sepsis over 25 runs; +0.041 [0.038, 0.044] paired over YAIB's GRU, higher on 25 of 25 | MIMIC-IV sepsis GRU rerun |
+| 0.846 AUROC for the ICU detector on 8,062 unseen patients | 0.68–0.70 at a hospital the model wasn't trained on |
+| Calibration ECE 0.003 for the shipped detector | Results by ethnicity; alerts timed before treatment |
+| Age and sex audit: discrimination flat, alarm burden uneven ([SUBGROUP_AUDIT](SUBGROUP_AUDIT.md)) | The uneven alarm burden is measured, not fixed |
+| Paging OS replay on held-out stays ([SYSTEM_REPLAY](SYSTEM_REPLAY.md)) | Alert burden in a live clinical workflow |
+
+## 1. Finish the benchmark sweep
+
+Take the same method to every task and database YAIB publishes: 22 benchmarks across eICU,
+MIMIC-IV, HiRID and AUMCdb, covering sepsis, mortality, acute kidney injury, kidney function
+and length of stay ([YAIB_SWEEP_PLAN](YAIB_SWEEP_PLAN.md)).
+
+- **Next:** YAIB's GRU rerun on MIMIC-IV sepsis, then the paired bootstrap.
+- **Then:** ICU mortality on eICU and MIMIC-IV, the cheapest new task, followed by acute
+  kidney injury, kidney function and length of stay.
+- **Then:** HiRID and AUMCdb once access is granted. These are European hospitals, so they
+  also test the model in other countries.
+
+Every registered benchmark is published, including losses.
+
+## 2. Close the clinical evidence gaps
+
+These are the questions clinicians and reviewers asked, and each is a registered analysis with
+its bar set before it runs.
+
+- **Alerts before treatment.** Score only the predictions made before the first antibiotic or
+  culture order, so the model gets no credit for noticing care that has already started.
+  MIMIC-IV records both.
+- **Results by ethnicity.** MIMIC-IV and eICU record race and ethnicity, which CinC 2019 does
+  not. Repeat the subgroup audit on them with the same correction for multiple comparisons.
+- **Fix the uneven alarm burden.** The audit found patients 80 and over, and men, absorb more
+  false alarms at the shipped threshold. Test group-aware thresholds or recalibration against a
+  bar of equal false-alarm rates with no loss in detection.
+- **New hospitals.** eICU spans many hospitals. Hold out whole hospitals, train on the rest, and
+  measure how much of the 0.68–0.70 drop each fix recovers.
+
+## 3. Our own sequence model
+
+Forge designs its own GRU instead of borrowing YAIB's. The architecture search runs on open data
+(CinC 2019, the eICU demo) on Vir's Modal compute; only the final fits on credentialed eICU and
+MIMIC-IV run on the AWS worker. The bar: beat the current blend paired on the same patients, and
+add to it as a blend member.
+
+## 4. Safety and monitoring, designed by Forge
+
+- **The compliance gate as a harness.** Forge designs evaluation harnesses with the Z3 protocol
+  verification gate in the loop, so a model that breaks a paging rule fails before it is scored.
+- **Deployment monitoring.** Forge's production overseer, adapted to sepsis risk scores, watches
+  a deployed detector for drift in its inputs, its calibration and its alert rate, and raises a
+  problem before it reaches a patient.
+
+## 5. Toward a pilot
+
+1. **Partners.** A hospital research partner and its review board approval.
+2. **Silent mode.** AegisOS runs on live data and scores every patient, but pages no one. Its
+   alerts are compared afterwards with what happened, which measures alert burden and lead time
+   in a real workflow at no risk to patients.
+3. **Supervised alerts.** Only after silent mode meets its registered bars, alerts go to a small
+   clinical team, with the escalation and safety rules already in the paging OS.
+4. **Regulatory path.** Work out with the partner which clearance a clinical decision support
+   tool like this needs before any wider use.
+
+The [policy briefing](POLICY_BRIEFING.md) sets out how we ask government offices for help with
+the partners and programs this step needs.
+
+## Rules that don't change
+
+- Results are registered before test data is scored, test runs are scored once, and losses are
+  published.
+- Credentialed data and anything derived from it stay on the AWS worker; only aggregates leave
+  it. Open and synthetic data can use other compute.
+- Nothing is called external validation unless it was scored at a hospital the model never
+  trained on.
