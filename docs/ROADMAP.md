@@ -79,6 +79,28 @@ add to it as a blend member.
 The [policy briefing](POLICY_BRIEFING.md) sets out how we ask government offices for help with
 the partners and programs this step needs.
 
+## Timeline
+
+Estimates are measured from when this plan was written, on the current single AWS worker (2 CPU
+cores, 7.6 GB of memory). They come from what the eICU sepsis benchmark actually took: about
+37 worker hours for the Forge campaign, about 3 days for the 25-run final, 38 hours for the GRU
+rerun and an hour for the paired bootstrap. A new benchmark therefore costs roughly 6 to 8 days
+of worker time end to end. A larger worker, or several, shortens every compute step; the pilot
+steps depend on partners, not compute.
+
+| When | What | What it depends on |
+|---|---|---|
+| **Next 2 weeks** | MIMIC-IV sepsis: YAIB's GRU rerun (about 2 days) and the paired bootstrap. Register the wave 2 list. Start the alerts-before-treatment and ethnicity analyses on MIMIC-IV | Worker time only |
+| **Weeks 2 to 6** | Code for the new task types (one prediction per stay, the hourly kidney injury label, regression). ICU mortality on eICU and MIMIC-IV. Finish the alerts-before-treatment and ethnicity results, the alarm-burden fix and the eICU hospital holdout. First Forge-designed GRU search on Modal | Worker time; Vir's Modal budget for the GRU search |
+| **Months 2 to 4** | The rest of wave 2: acute kidney injury, kidney function, length of stay and the two extra sepsis definitions, about 10 benchmarks at 6 to 8 days each. Forge's GRU fitted on eICU and MIMIC-IV, then tested as a blend member. Z3 harness and deployment monitor built and tested on replayed data | Worker time: about 10 weeks on one worker, a few weeks on a larger one or several |
+| **Months 3 to 6** | Find a hospital research partner and get review board approval. Wave 3 (HiRID, AUMCdb) once access is granted | Partners and data access, not compute |
+| **Months 6 to 12** | Silent-mode pilot: AegisOS scores live patients and pages no one, long enough to measure alert burden and lead time against registered bars | A signed partner and its approval |
+| **After silent mode** | Supervised alerts to a small clinical team, and the regulatory path, only if silent mode meets its bars | Silent-mode results |
+
+The compute steps are the ones we control, and they are the most likely to hold. The partner,
+approval and data access steps are the ones most likely to slip, and the pilot can't start until
+they're done.
+
 ## Rules that don't change
 
 - Results are registered before test data is scored, test runs are scored once, and losses are
