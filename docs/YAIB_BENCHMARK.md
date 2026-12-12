@@ -167,6 +167,28 @@ published models.
 
 The eICU demo numbers further down only show that the pipeline works.
 
+## MIMIC-IV: Alloy's eICU recipe, unchanged
+
+Alloy's frozen eICU configuration (`rich` features, `deep_unbalanced`) ran all 25 runs on YAIB's
+regenerated MIMIC-IV sepsis cohort with nothing tuned on MIMIC-IV, followed by YAIB's GRU and
+LightGBM at their published MIMIC-IV settings (`miiv_models.sh` on the worker; 12,685 test stays
+and 678,999 test hours a run). The GRU ran through an earlier capture driver with the same design
+as `yaib_dl_baseline.py`: it leaves YAIB's training and test alone and then scores every test stay
+with the tested model. Its demo gate passed (5 of 5 runs identical to stock YAIB), and in all 25
+runs its saved rows are the same test hours as ours.
+
+| Run by run, 25 runs | Mean test AUROC | Published | Ours minus it, AUROC (95% CI) | Runs where ours is higher | Smallest gap in a run |
+|---|---|---|---|---|---|
+| Alloy (eICU recipe) | **0.860** | | | | |
+| YAIB's GRU (rerun) | 0.836 (range 0.813 to 0.848) | 0.836 | **+0.025 (0.021 to 0.028)** | 25 of 25 | +0.013 |
+| YAIB's LightGBM (rerun) | | 0.775 | **+0.028 (0.025 to 0.030)** | | |
+
+YAIB's GRU, its best published MIMIC-IV model, reproduced its published 0.836 exactly on our
+cohort, and Alloy's recipe beats it on every run with an interval well above zero. Logistic
+regression was stopped after about 10 hours with no run finished (its solver thrashed in swap on
+the 7.6 GB worker), so it is compared only with its published 0.771, unpaired. The yaib-eicu-2
+blend has not been run on MIMIC-IV.
+
 ## What is YAIB's, and what is ours
 
 | Piece | Source |
