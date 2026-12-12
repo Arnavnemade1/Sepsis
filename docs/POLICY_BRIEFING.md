@@ -24,6 +24,7 @@ page, and pages escalate until a clinician responds.
 | Public ICU benchmark (YAIB, ICLR 2024), eICU sepsis | **0.808 AUROC** over 25 test runs, 123,412 ICU stays | Above every model the benchmark's authors published; their best, the GRU, is 0.774 | [YAIB_BENCHMARK](YAIB_BENCHMARK.md) |
 | Same patients, against the benchmark's GRU | **+0.041 AUROC** [0.038, 0.044], higher on 25 of 25 runs | We reran the authors' own model on our exact patients and splits; it scored 0.767 | [YAIB_BENCHMARK](YAIB_BENCHMARK.md) |
 | Same patients, against its LightGBM and logistic regression | **+0.042** [0.040, 0.045] and **+0.091** [0.087, 0.096], 25 of 25 runs each | Same paired method | [YAIB_BENCHMARK](YAIB_BENCHMARK.md) |
+| A second US database: YAIB MIMIC-IV sepsis | **0.860 AUROC**; **+0.025** [0.021, 0.028] over the benchmark's GRU, higher on 25 of 25 runs | The eICU recipe run unchanged, nothing tuned on MIMIC-IV; the GRU reproduced its published 0.836 | [YAIB_BENCHMARK](YAIB_BENCHMARK.md) |
 | ICU detector (all 40 CinC variables) | **0.846 AUROC** on 8,062 unseen patients | Gain over the previous detector registered before the run | [README](../README.md) |
 | Shipped vitals detector | **0.800 AUROC, ECE 0.003** on 6,852 held-out patients | Calibrated: a risk score means what it says | [README](../README.md), [CALIBRATION_RESOLUTION](CALIBRATION_RESOLUTION.md) |
 | A different hospital | **0.68–0.70 AUROC** | Trained at one hospital, scored at another; the honest number for a new site | [README](../README.md), [TRANSFER](TRANSFER.md) |
