@@ -18,7 +18,7 @@ stay) and, for the two extra sepsis definitions, Table 6.
 | Wave | Database · task | Bar (best published) | Where we stand |
 | --- | --- | --- | --- |
 | 1 | eICU · sepsis | AUROC 77.4 (GRU) | 80.8 over 25 runs; GRU rerun on the same patients 76.7; ours +4.1 [3.8, 4.4] paired, higher on 25 of 25 runs |
-| 1 | MIMIC-IV · sepsis | AUROC 83.6 (GRU) | Alloy +2.8 over YAIB's LightGBM rerun, paired; GRU rerun not started |
+| 1 | MIMIC-IV · sepsis | AUROC 83.6 (GRU) | 86.0 over 25 runs (eICU recipe, untuned); GRU rerun on the same patients 83.6; ours +2.5 [2.1, 2.8] paired, higher on 25 of 25 runs |
 | 2 | eICU · ICU mortality | AUROC 86.0 (GRU) | |
 | 2 | MIMIC-IV · ICU mortality | AUROC 87.7 (LightGBM) | |
 | 2 | eICU · acute kidney injury | AUROC 90.9 (GRU) | |
@@ -46,8 +46,8 @@ easiest is MIMIC-IV mortality, where the best published model is a LightGBM.
 
 ## Waves
 
-1. **Wave 1, no new code.** Finish the eICU GRU rerun and its paired bootstrap, then run the
-   GRU driver on MIMIC-IV sepsis.
+1. **Wave 1, no new code. Done.** Both sepsis benchmarks are beaten paired against YAIB's GRU:
+   eICU +4.1 [3.8, 4.4], MIMIC-IV +2.5 [2.1, 2.8], each higher on 25 of 25 runs.
 2. **Wave 2, same data, new tasks.** The pipeline knows only the hourly sepsis label. It
    needs one prediction per stay after 24 hours (mortality; `bench --target stay` is a
    start), an hourly label (acute kidney injury), and regression (kidney function, length
