@@ -1,7 +1,7 @@
 # Roadmap: from a benchmark win to a hospital
 
-AegisOS now beats every model published on the field's public ICU sepsis benchmark, including
-the benchmark authors' best model rerun on the same patients ([YAIB_BENCHMARK](YAIB_BENCHMARK.md)).
+AegisOS now beats every model published on the field's public ICU sepsis benchmark, on both
+US databases it covers, including the benchmark authors' best model rerun on the same patients ([YAIB_BENCHMARK](YAIB_BENCHMARK.md)).
 That shows the model ranks patients well. It doesn't yet show that it works at a new hospital,
 serves every patient group equally, warns before treatment starts, or helps clinicians without
 burying them in alerts. This plan is the work that answers those questions, in order.
@@ -14,7 +14,8 @@ Model-level ideas with their own success criteria live in
 
 | Done | Open |
 |---|---|
-| 0.808 AUROC on YAIB eICU sepsis over 25 runs; +0.041 [0.038, 0.044] paired over YAIB's GRU, higher on 25 of 25 | MIMIC-IV sepsis GRU rerun |
+| 0.808 AUROC on YAIB eICU sepsis over 25 runs; +0.041 [0.038, 0.044] paired over YAIB's GRU, higher on 25 of 25 | The Forge blend on MIMIC-IV |
+| 0.860 AUROC on YAIB MIMIC-IV sepsis, eICU recipe untuned; +0.025 [0.021, 0.028] paired over YAIB's GRU, higher on 25 of 25 | The other 20 YAIB benchmarks |
 | 0.846 AUROC for the ICU detector on 8,062 unseen patients | 0.68–0.70 at a hospital the model wasn't trained on |
 | Calibration ECE 0.003 for the shipped detector | Results by ethnicity; alerts timed before treatment |
 | Age and sex audit: discrimination flat, alarm burden uneven ([SUBGROUP_AUDIT](SUBGROUP_AUDIT.md)) | The uneven alarm burden is measured, not fixed |
@@ -26,8 +27,8 @@ Take the same method to every task and database YAIB publishes: 22 benchmarks ac
 MIMIC-IV, HiRID and AUMCdb, covering sepsis, mortality, acute kidney injury, kidney function
 and length of stay ([YAIB_SWEEP_PLAN](YAIB_SWEEP_PLAN.md)).
 
-- **Next:** YAIB's GRU rerun on MIMIC-IV sepsis, then the paired bootstrap.
-- **Then:** ICU mortality on eICU and MIMIC-IV, the cheapest new task, followed by acute
+- **Done:** both sepsis benchmarks, eICU and MIMIC-IV, beaten paired against YAIB's GRU.
+- **Next:** ICU mortality on eICU and MIMIC-IV, the cheapest new task, followed by acute
   kidney injury, kidney function and length of stay.
 - **Then:** HiRID and AUMCdb once access is granted. These are European hospitals, so they
   also test the model in other countries.
@@ -90,7 +91,7 @@ steps depend on partners, not compute.
 
 | When | What | What it depends on |
 |---|---|---|
-| **Next 2 weeks** | MIMIC-IV sepsis: YAIB's GRU rerun (about 2 days) and the paired bootstrap. Register the wave 2 list. Start the alerts-before-treatment and ethnicity analyses on MIMIC-IV | Worker time only |
+| **Next 2 weeks** | Register the wave 2 list. Start the code for one prediction per stay (mortality). Start the alerts-before-treatment and ethnicity analyses on MIMIC-IV | Worker time only |
 | **Weeks 2 to 6** | Code for the new task types (one prediction per stay, the hourly kidney injury label, regression). ICU mortality on eICU and MIMIC-IV. Finish the alerts-before-treatment and ethnicity results, the alarm-burden fix and the eICU hospital holdout. First Forge-designed GRU search on Modal | Worker time; Vir's Modal budget for the GRU search |
 | **Months 2 to 4** | The rest of wave 2: acute kidney injury, kidney function, length of stay and the two extra sepsis definitions, about 10 benchmarks at 6 to 8 days each. Forge's GRU fitted on eICU and MIMIC-IV, then tested as a blend member. Z3 harness and deployment monitor built and tested on replayed data | Worker time: about 10 weeks on one worker, a few weeks on a larger one or several |
 | **Months 3 to 6** | Find a hospital research partner and get review board approval. Wave 3 (HiRID, AUMCdb) once access is granted | Partners and data access, not compute |
