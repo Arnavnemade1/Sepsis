@@ -17,7 +17,8 @@ Model-level ideas with their own success criteria live in
 | 0.808 AUROC on YAIB eICU sepsis over 25 runs; +0.041 [0.038, 0.044] paired over YAIB's GRU, higher on 25 of 25 | The Forge blend on MIMIC-IV |
 | 0.860 AUROC on YAIB MIMIC-IV sepsis, eICU recipe untuned; +0.025 [0.021, 0.028] paired over YAIB's GRU, higher on 25 of 25 | The other 20 YAIB benchmarks |
 | 0.846 AUROC for the ICU detector on 8,062 unseen patients | 0.68–0.70 at a hospital the model wasn't trained on |
-| Calibration ECE 0.003 for the shipped detector | Results by ethnicity; alerts timed before treatment |
+| Calibration ECE 0.003 for the shipped detector | Only 20.5% of septic stays alarmed before their first antibiotic |
+| MIMIC-IV by race, sex and age, and before treatment: +0.022 over YAIB's GRU before the first antibiotic, ahead in every group ([MIIV_CLINICAL](MIIV_CLINICAL.md)) | Patients 65 and over ranked less well, 80 and over get more false alarms and fewer catches |
 | Age and sex audit: discrimination flat, alarm burden uneven ([SUBGROUP_AUDIT](SUBGROUP_AUDIT.md)) | The uneven alarm burden is measured, not fixed |
 | Paging OS replay on held-out stays ([SYSTEM_REPLAY](SYSTEM_REPLAY.md)) | Alert burden in a live clinical workflow |
 
@@ -40,14 +41,16 @@ Every registered benchmark is published, including losses.
 These are the questions clinicians and reviewers asked, and each is a registered analysis with
 its bar set before it runs.
 
-- **Alerts before treatment.** Score only the predictions made before the first antibiotic or
-  culture order, so the model gets no credit for noticing care that has already started.
-  MIMIC-IV records both.
-- **Results by ethnicity.** MIMIC-IV and eICU record race and ethnicity, which CinC 2019 does
-  not. Repeat the subgroup audit on them with the same correction for multiple comparisons.
-- **Fix the uneven alarm burden.** The audit found patients 80 and over, and men, absorb more
-  false alarms at the shipped threshold. Test group-aware thresholds or recalibration against a
-  bar of equal false-alarm rates with no loss in detection.
+- **Alerts before treatment. Done on MIMIC-IV.** Before the first antibiotic, AUROC 0.842 against
+  the GRU's 0.821 (+0.022 [0.016, 0.027]). At the 15% false-alarm budget, 20.5% of septic stays
+  are alarmed before their first antibiotic ([MIIV_CLINICAL](MIIV_CLINICAL.md)). Next: raise that
+  early-catch rate, which is the number a hospital would feel.
+- **Results by race. Done on MIMIC-IV.** No accuracy gap by race survives correction, and the
+  model beats the GRU in every group. Asian patients (91 septic stays) need a larger sample to say
+  more. Next: repeat on eICU.
+- **Fix the age gap.** Both the CinC audit and MIMIC-IV find patients 80 and over get more false
+  alarms; on MIMIC-IV they are also caught less often and ranked less well. Test age-aware
+  thresholds or recalibration against a bar of equal false-alarm rates with no loss in detection.
 - **New hospitals.** eICU spans many hospitals. Hold out whole hospitals, train on the rest, and
   measure how much of the 0.68–0.70 drop each fix recovers.
 
@@ -91,8 +94,8 @@ steps depend on partners, not compute.
 
 | When | What | What it depends on |
 |---|---|---|
-| **Next 2 weeks** | Register the wave 2 list. Start the code for one prediction per stay (mortality). Start the alerts-before-treatment and ethnicity analyses on MIMIC-IV | Worker time only |
-| **Weeks 2 to 6** | Code for the new task types (one prediction per stay, the hourly kidney injury label, regression). ICU mortality on eICU and MIMIC-IV. Finish the alerts-before-treatment and ethnicity results, the alarm-burden fix and the eICU hospital holdout. First Forge-designed GRU search on Modal | Worker time; Vir's Modal budget for the GRU search |
+| **Next 2 weeks** | Register the wave 2 list. Start the code for one prediction per stay (mortality). Register and test the age-gap fix on MIMIC-IV | Worker time only |
+| **Weeks 2 to 6** | Code for the new task types (one prediction per stay, the hourly kidney injury label, regression). ICU mortality on eICU and MIMIC-IV. Repeat the race and before-treatment analyses on eICU, finish the age-gap fix and the eICU hospital holdout. First Forge-designed GRU search on Modal | Worker time; Vir's Modal budget for the GRU search |
 | **Months 2 to 4** | The rest of wave 2: acute kidney injury, kidney function, length of stay and the two extra sepsis definitions, about 10 benchmarks at 6 to 8 days each. Forge's GRU fitted on eICU and MIMIC-IV, then tested as a blend member. Z3 harness and deployment monitor built and tested on replayed data | Worker time: about 10 weeks on one worker, a few weeks on a larger one or several |
 | **Months 3 to 6** | Find a hospital research partner and get review board approval. Wave 3 (HiRID, AUMCdb) once access is granted | Partners and data access, not compute |
 | **Months 6 to 12** | Silent-mode pilot: AegisOS scores live patients and pages no one, long enough to measure alert burden and lead time against registered bars | A signed partner and its approval |
