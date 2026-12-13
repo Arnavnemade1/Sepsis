@@ -1,0 +1,37 @@
+{
+ "schema": "prereg/1",
+ "analysis": "yaib_miiv_clinical",
+ "registered_before": "any result of this analysis was computed; the 25 MIMIC-IV test runs of our model and YAIB's GRU were already scored for overall AUROC only",
+ "code": "backend/ml/scripts/yaib_miiv_clinical.py",
+ "check": "backend/ml/scripts/verify_yaib_miiv_clinical.py",
+ "data": {
+  "predictions": "the saved 25 YAIB MIMIC-IV sepsis test runs: our model (Alloy's eICU recipe, untuned) and YAIB's GRU at its published MIMIC-IV settings; nothing is refitted",
+  "pairing": "bench._join; refused unless rows and labels agree",
+  "race": "hosp/admissions.race, grouped: White (incl. Portuguese), Black, Hispanic or Latino (incl. South American), Asian, Unknown or declined, Other or multiple",
+  "age_sex": "YAIB cohort sta.parquet; age bands 18-44, 45-64, 65-79, 80+",
+  "first_antibiotic": "earliest of ICU inputevents in order categories 08-Antibiotics (IV) or 09-Antibiotics (Non IV), and hosp/prescriptions in the same hospital admission matching the registered drug list, excluding eye, ear, skin, vaginal and inhaled routes; hours from ICU admission"
+ },
+ "statistics": {
+  "auroc": "each run's hourly AUROC, averaged over the 25 runs",
+  "bootstrap": "test stays resampled within each repetition, 1000 draws, numpy default_rng(0), as yaib_paired_fast",
+  "alarm": "a stay alarms if any hour's score exceeds its run's threshold; each run's threshold lets 15% of its never-septic test stays alarm, set per model",
+  "false_alarm_rate": "share of never-septic stays that alarm",
+  "sensitivity": "share of septic stays that alarm",
+  "caught_before_antibiotics": "share of septic stays with an alarm on an hour ending at or before the first antibiotic (all hours when none is recorded)",
+  "suppression": "counts below 11 are not reported; a group with fewer than 11 septic stays gets no metrics"
+ },
+ "questions": {
+  "before_treatment": {
+   "rows": "hours ending at or before the stay's first antibiotic; stays with none recorded keep every hour",
+   "claim": "our model beats YAIB's GRU before treatment if the 95% interval of the paired AUROC difference on those rows is above zero; a tie or a loss is reported as it comes out",
+   "also_reported": "AUROC on these rows against all rows for both models, and the share of septic stays caught before antibiotics at the 15% budget"
+  },
+  "subgroups": {
+   "cuts": ["race", "sex", "age"],
+   "reference": "the largest group in each cut",
+   "flag": "a group's AUROC, false-alarm rate or sensitivity is flagged as differing from the reference when its Bonferroni-corrected interval (0.05 over the comparisons in that cut) excludes zero",
+   "also_reported": "every group's AUROC for both models and the paired difference"
+  }
+ },
+ "publication": "every cell above is published in docs/MIIV_CLINICAL.md, flagged or not"
+}
