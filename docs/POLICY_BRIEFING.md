@@ -27,6 +27,7 @@ page, and pages escalate until a clinician responds.
 | A second US database: YAIB MIMIC-IV sepsis | **0.860 AUROC**; **+0.025** [0.021, 0.028] over the benchmark's GRU, higher on 25 of 25 runs | The eICU recipe run unchanged, nothing tuned on MIMIC-IV; the GRU reproduced its published 0.836 | [YAIB_BENCHMARK](YAIB_BENCHMARK.md) |
 | ICU detector (all 40 CinC variables) | **0.846 AUROC** on 8,062 unseen patients | Gain over the previous detector registered before the run | [README](../README.md) |
 | Shipped vitals detector | **0.800 AUROC, ECE 0.003** on 6,852 held-out patients | Calibrated: a risk score means what it says | [README](../README.md), [CALIBRATION_RESOLUTION](CALIBRATION_RESOLUTION.md) |
+| Before treatment, MIMIC-IV | **+0.022 AUROC** [0.016, 0.027] over the benchmark's GRU on hours before the first antibiotic | No credit for noticing care already started; 20.5% of septic stays flagged before their first antibiotic at a 15% false-alarm budget | [MIIV_CLINICAL](MIIV_CLINICAL.md) |
 | A different hospital | **0.68–0.70 AUROC** | Trained at one hospital, scored at another; the honest number for a new site | [README](../README.md), [TRANSFER](TRANSFER.md) |
 
 Why it can be trusted: the benchmark design was frozen before any test data was scored, each
@@ -40,11 +41,13 @@ ever saw validation data ([YAIB_BENCHMARK](YAIB_BENCHMARK.md)).
   platform, not a cleared clinical product.
 - **Multi-site performance is the open problem.** At a hospital the model wasn't trained on,
   accuracy drops to 0.68–0.70.
-- **Fairness is only partly measured.** The [subgroup audit](SUBGROUP_AUDIT.md) found
-  discrimination flat across age and sex, but alarm burden uneven: patients 80 and over, and
-  men, absorb more false alarms at the shipped threshold. Results by ethnicity need data that
-  records it, and aren't done.
-- **Timing before treatment** (scoring only alerts made before the first antibiotic) is queued.
+- **Older patients are served worse.** On MIMIC-IV, patients 80 and over get more false alarms
+  and fewer catches than patients 45–64, the same pattern the CinC [subgroup audit](SUBGROUP_AUDIT.md)
+  found. No accuracy gap by race or sex survives correction, and the model beats YAIB's GRU in
+  every group ([MIIV_CLINICAL](MIIV_CLINICAL.md)). A fix is planned, not done.
+- **Early warning is the hard part.** Scored only on hours before the first antibiotic, the model
+  still beats YAIB's GRU (+0.022 AUROC), but at a 15% false-alarm budget it flags only 20.5% of
+  septic stays before their first antibiotic.
 - **Alert burden in a live workflow isn't measured.** [SYSTEM_REPLAY](SYSTEM_REPLAY.md) replays
   held-out stays through the paging system, which is not the same as a measured rate in a
   hospital.
@@ -76,6 +79,6 @@ work, introductions and review, and let the office name the form.
 - A live hospital deployment, regulatory clearance or a measured alert rate.
 - "External validation" for the 0.808. It is a held-out public benchmark, not a different
   hospital; the different-hospital number is 0.68–0.70.
-- Results that don't exist yet, such as ethnicity subgroups or timing before treatment.
+- Results that don't exist yet, such as subgroup or before-treatment results on eICU, or a fixed age gap.
 - That an office endorsed or supports the work, unless it said so and agreed to how we describe
   it.
