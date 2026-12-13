@@ -27,11 +27,23 @@
    "also_reported": "AUROC on these rows against all rows for both models, and the share of septic stays caught before antibiotics at the 15% budget"
   },
   "subgroups": {
-   "cuts": ["race", "sex", "age"],
+   "cuts": [
+    "race",
+    "sex",
+    "age"
+   ],
    "reference": "the largest group in each cut",
    "flag": "a group's AUROC, false-alarm rate or sensitivity is flagged as differing from the reference when its Bonferroni-corrected interval (0.05 over the comparisons in that cut) excludes zero",
    "also_reported": "every group's AUROC for both models and the paired difference"
   }
  },
- "publication": "every cell above is published in docs/MIIV_CLINICAL.md, flagged or not"
+ "publication": "every cell above is published in docs/MIIV_CLINICAL.md, flagged or not",
+ "amendments": [
+  {
+   "before_any_result": true,
+   "change": "race, ICU admission times and antibiotics are read from MIMIC-IV 2.2, the release YAIB's cohort was built from, not the 3.1 lake",
+   "why": "the first launch stopped on its own guard: 118 of repetition 0's test stays (620 of 63,425 cohort stays) have no ICU stay in MIMIC-IV 3.1, whose stay ids changed; dropping them would bias the subgroups",
+   "how": "admissions, icustays, inputevents and prescriptions fetched from PhysioNet mimiciv/2.2 with sha256 checked against its SHA256SUMS; no other change"
+  }
+ ]
 }
