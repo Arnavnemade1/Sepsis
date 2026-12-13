@@ -708,6 +708,7 @@ Datasets are never committed. Each one is redistributed only by its own source.
 | [LEAD_TIME_NULL](docs/LEAD_TIME_NULL.md) | Why median lead time does not measure early warning |
 | [TRANSFER](docs/TRANSFER.md) | Label-free deployment transfer, a decisive negative |
 | [CONFORMAL](docs/CONFORMAL.md) | The alarm's third state, and why its guarantee does not travel |
+| [MIIV_CLINICAL](docs/MIIV_CLINICAL.md) | MIMIC-IV: results by race, sex and age, and alerts before the first antibiotic, paired against YAIB's GRU |
 | [SUBGROUP_AUDIT](docs/SUBGROUP_AUDIT.md) | Who the detector serves worse |
 | [INTEROP](docs/INTEROP.md) | Plugging into a hospital: mappings earned on evidence, what CinC's own columns hide, and a registered fault benchmark with two missed bars |
 | [POLICY_BRIEFING](docs/POLICY_BRIEFING.md) | What we tell government offices: the sourced evidence, what isn't done, what we ask for and what we provide |
