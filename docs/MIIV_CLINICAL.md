@@ -16,6 +16,12 @@ reviewers ask next:
 Registered, verified on synthetic data, and running on the AWS worker. Results will replace this
 section, flagged or not.
 
+The first launch stopped on its own guard, with no result: 620 of the cohort's 63,425 stays have
+no ICU stay in the MIMIC-IV 3.1 tables, because YAIB's cohort was built from MIMIC-IV 2.2 and
+stay ids changed between releases. Rather than drop them, the analysis now reads the four tables
+it needs from 2.2, checksum-verified from PhysioNet. The amendment is recorded in the registration
+before any result.
+
 ## Method
 
 Registered in [`artifacts/yaib/miiv_clinical_prereg.json`](../artifacts/yaib/miiv_clinical_prereg.json)
