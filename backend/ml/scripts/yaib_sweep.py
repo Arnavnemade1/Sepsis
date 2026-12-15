@@ -39,6 +39,13 @@ FLAGS = {"learning_rate": "--learning-rate", "num_leaves": "--num-leaves",
          "target": "--target"}
 SWITCHES = {"unbalanced": "--unbalanced", "extra_trees": "--extra-trees"}
 LISTS = {"families": "--families"}
+#: a configuration with ``"learner": "sequence"`` runs ``backend.ml.yaib.sequence`` (a causal encoder) instead
+SEQUENCE_FLAGS = {"arch": "--arch", "hidden": "--hidden", "layers": "--layers", "dropout": "--dropout",
+                  "kernel": "--kernel", "heads": "--heads", "context": "--context", "lr": "--lr",
+                  "weight_decay": "--weight-decay", "batch": "--batch", "max_epochs": "--max-epochs",
+                  "patience": "--patience", "schedule": "--schedule", "model_seed": "--model-seed",
+                  "pretrained": "--pretrained"}
+SEQUENCE_SWITCHES = {"unbalanced": "--unbalanced"}
 
 
 def settings_of(plan: Dict[str, Any], name: str) -> Dict[str, Any]:
@@ -59,6 +66,8 @@ def command(cohort: str, plan: Dict[str, Any], name: str, runs: Optional[str], w
     resumed and not repeated. ``validation`` saves each run's validation predictions there
     (rows: inside the lake), for ensembles chosen on validation."""
     cfg = settings_of(plan, name)
+    if cfg.get("learner") == "sequence":
+        return sequence_command(cohort, plan, name, cfg, runs, work, out, threads, predictions, validation)
     unknown = set(cfg) - set(FLAGS) - set(SWITCHES) - set(LISTS)
     if unknown:
         raise ValueError(f"{name}: unknown settings {sorted(unknown)}")
@@ -83,6 +92,32 @@ def command(cohort: str, plan: Dict[str, Any], name: str, runs: Optional[str], w
                 cmd.append(SWITCHES[key])
         else:
             cmd += [FLAGS[key], str(cfg[key])]
+    return cmd
+
+
+def sequence_command(cohort: str, plan: Dict[str, Any], name: str, cfg: Dict[str, Any], runs: Optional[str],
+                     work: str, out: str, threads: int, predictions: Optional[str] = None,
+                     validation: Optional[str] = None) -> List[str]:
+    """``command`` for a sequence configuration: the same runs, checkpoint directory and outputs, through
+    ``backend.ml.yaib.sequence``. It reads the cohort itself, so it needs no feature store."""
+    cfg = {k: v for k, v in cfg.items() if k != "learner"}
+    unknown = set(cfg) - set(SEQUENCE_FLAGS) - set(SEQUENCE_SWITCHES)
+    if unknown:
+        raise ValueError(f"{name}: unknown sequence settings {sorted(unknown)}")
+    cmd = [sys.executable, "-m", "backend.ml.yaib.sequence", "run", cohort, "--seed", str(plan["seed"]),
+           "--threads", str(threads), "--resume-dir", os.path.join(work, name), "--out", out]
+    if runs is not None:
+        cmd += ["--runs", runs, "--validation-only"]
+    if predictions is not None:
+        cmd += ["--predictions", predictions]
+    if validation is not None:
+        cmd += ["--save-validation", validation]
+    for key in sorted(cfg):
+        if key in SEQUENCE_SWITCHES:
+            if cfg[key]:
+                cmd.append(SEQUENCE_SWITCHES[key])
+        elif cfg[key] is not None:
+            cmd += [SEQUENCE_FLAGS[key], str(cfg[key])]
     return cmd
 
 
