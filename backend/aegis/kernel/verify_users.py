@@ -167,8 +167,12 @@ def main() -> int:
     guest_agent = users.agent_credential(None)
     check("with nobody signed in, the agent is a guest's agent (ring 0)",
           guest_agent.caps <= PUBLIC_CAPS and not guest_agent.has("order:treat"))
-    # CONTROL: the agent for an attending CAN order — the subset is not empty.
-    check("CONTROL: for an attending the agent may order treatment", agent.has("order:treat"))
+    # The agent never changes what a patient receives, even for an attending who can.
+    check("for an attending the agent may not order, rewrite or approve treatment",
+          not (agent.caps & {"order:treat", "order:clear", "order:approve_protocol"})
+          and GRANTS["attending"] >= {"order:treat", "order:clear"})
+    # CONTROL: the agent for an attending CAN still escalate — the subset is not empty.
+    check("CONTROL: for an attending the agent may escalate", agent.has("order:escalate"))
 
     # -- 7. who ------------------------------------------------------------- #
     rows = users.who()

@@ -169,7 +169,12 @@ def _run() -> int:
         check("require() refuses a refined capability", True)
     gate.mode = "audit"
     check("in audit mode require() reports False instead of raising",
-          gate.require("order:treat", agent, what="audit probe") is False)
+          gate.require("pkg:install", agent, what="audit probe") is False)
+    try:
+        gate.require("order:treat", agent, what="audit probe")
+        check("…except the agent asking for a capability it may never hold", False, "allowed")
+    except PermissionDenied:
+        check("…except the agent asking for a capability it may never hold", True)
 
     # -- 6. what it costs ------------------------------------------------------ #
     gate.mode = "enforce"
