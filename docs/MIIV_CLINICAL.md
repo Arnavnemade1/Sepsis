@@ -86,8 +86,9 @@ What this says:
 
 ### What follows
 
-The age gap is the next fix: the [roadmap](ROADMAP.md) already registers age-aware thresholds or
-recalibration against a bar of equal false-alarm rates with no loss in detection. The early-catch
+[Age-aware alarm lines](MIIV_AGE_THRESHOLDS.md) were the first attempt at the age gap. A line per
+age band closes the false-alarm gap or the sensitivity gap, but not both, and neither closes the
+before-antibiotic gap at 80 and over, which needs a model that ranks older patients better. The early-catch
 rate (20.5%) is the number to improve for clinical use, and the first that a silent-mode pilot
 would measure for real.
 
