@@ -58,6 +58,17 @@ PAGE_ACTIONS = (DE.PAGE, DE.REPAGE)
 UPGRADE_ACTIONS = (DE.UPGRADE, DE.RECROSS_UPGRADE)
 PROPOSABLE = PAGE_ACTIONS + UPGRADE_ACTIONS + (DE.RECROSS,)
 
+#: Forge's adoption kinds ``model`` and ``aegis_deploy`` (services/verify/frozen/adoption.json)
+MODEL_CHECKS = ("split.fingerprint", "selection.validation_only", "subgroup.noninferiority")
+DEPLOY_REQUIRES = MODEL_CHECKS + ("aegis.gate_guarantees", "aegis.agent_scope")
+
+
+def evidence_digest(obj: Any) -> str:
+    """Forge's ``services.verify.journal.digest``: sha256 of sorted-key, no-space JSON."""
+    import hashlib
+    import json
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()
+
 
 class Refused(Exception):
     """The kernel refused an agent's request; ``errno`` names the check that failed."""
@@ -368,6 +379,51 @@ class Runtime:
             self.detector.discharge(bed)
         for a in self.alarms:
             a.ep.pop(bed, None)
+
+    # -- deployment: only what Forge's frozen layer passed ---------------------- #
+    def deploy(self, candidate: DetectorAgent, verdicts: Sequence[Dict[str, Any]],
+               evidence: Dict[str, Dict[str, Any]], store_digest: str, on_behalf_of: Credential) -> int:
+        """Replace the running detector with ``candidate``, if and only if Forge's frozen
+        verification layer passed every check in :data:`DEPLOY_REQUIRES` for it.
+
+        Each verdict (``services.verify`` ``Verdict.to_dict()``) must have passed, come
+        from the approved store whose digest Aegis pins (``store_digest``), and match the
+        evidence handed over here (sha256 of its canonical JSON); a model check's evidence
+        must name the candidate as its ``subject``. Anything missing or off is EVERIFY,
+        journaled, and the running detector stays. Deploys only between patients (no bed
+        admitted), so no stay is scored by two models. Not covered: verdicts are not
+        signed, so this proves consistency with the evidence, not who produced it."""
+        def bad(why: str) -> None:
+            self._refuse(candidate, "EVERIFY", why, candidate_id=candidate.detector_id)
+
+        if any(self.ep) or (self.detector is not None and self.detector.beds):
+            self._refuse(candidate, "EBUSY", "deploy only between patients")
+        by = {v.get("check"): v for v in verdicts}
+        for check in DEPLOY_REQUIRES:
+            v = by.get(check)
+            if v is None:
+                bad(f"no verdict for {check}")
+            if not v.get("passed"):
+                bad(f"{check} did not pass: {v.get('reasons')}")
+            st = v.get("store") or {}
+            if not st.get("approved") or st.get("digest") != store_digest:
+                bad(f"{check} was decided by a store other than the approved one Aegis pins")
+            ev = evidence.get(check)
+            if ev is None or evidence_digest(ev) != v.get("evidence"):
+                bad(f"the evidence for {check} is not the evidence its verdict was given")
+            if check in MODEL_CHECKS and ev.get("subject") != candidate.detector_id:
+                bad(f"{check} judged {ev.get('subject')!r}, not {candidate.detector_id!r}")
+        old = self.detector
+        if old is not None:
+            self.procs.signal(old.pid, SIGTERM)
+            self.procs.exit(old.pid)
+        self.detector, self.pinned = None, candidate.detector_id
+        pid = self.spawn(candidate, on_behalf_of)
+        self.journal.append(FAC, "detector.deploy", NOTICE, pid=pid, detector=candidate.detector_id,
+                            replaced=None if old is None else old.detector_id, store=store_digest,
+                            verdicts={c: {"evidence": by[c]["evidence"], "journal": by[c].get("journal")}
+                                      for c in DEPLOY_REQUIRES})
+        return pid
 
     def summary(self) -> Dict[str, Any]:
         return {"counts": dict(sorted(self.count.items())),
