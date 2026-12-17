@@ -1,0 +1,114 @@
+{
+ "schema": "aegis_agent_replay/1",
+ "data": {
+  "source": "PhysioNet/CinC 2019 (open)",
+  "split": "shipped detector's promotion holdout",
+  "fit_digest": "7fbbdd0ad322",
+  "locked_patients_read": 0
+ },
+ "detector": {
+  "id": "icu:lgbm-all40~platt#7fbbdd0ad322",
+  "p_medium": 0.0225,
+  "p_high": 0.045
+ },
+ "cohort": {
+  "stays": 8062,
+  "septic_stays": 607,
+  "patient_days": 13038,
+  "wards": 672,
+  "beds_per_ward": 12
+ },
+ "agents": {
+  "agents": {
+   "pages_per_100_patient_days": 16.766964630985516,
+   "sensitivity": 0.49917627677100496,
+   "false_pages_per_caught_case": 5.726072607260726,
+   "pages_per_caught_case": 7.214521452145214,
+   "credited_share_of_pages": 0.18526989935956084,
+   "late_share_of_pages": 0.021043000914913082,
+   "p1_share_of_pages": 0.39249771271729184,
+   "uncertain_share_of_pages": 0.0,
+   "upgrades_per_100_patient_days": 1.5570420037008508,
+   "warned_ge_1h": 0.48105436573311366,
+   "warned_ge_3h": 0.4233937397034596,
+   "warned_ge_6h": 0.3393739703459638,
+   "pages": 2186,
+   "median_warning_h_caught_only": 13.0
+  },
+  "bare_threshold": {
+   "pages_per_100_patient_days": 21.737226790582323,
+   "sensitivity": 0.5172981878088962,
+   "false_pages_per_caught_case": 7.264331210191083,
+   "pages_per_caught_case": 9.02547770700637,
+   "credited_share_of_pages": 0.1803105151729005,
+   "late_share_of_pages": 0.014820042342978124,
+   "p1_share_of_pages": 0.22018348623853212,
+   "uncertain_share_of_pages": 0.0,
+   "upgrades_per_100_patient_days": 0.0,
+   "warned_ge_1h": 0.49917627677100496,
+   "warned_ge_3h": 0.44481054365733114,
+   "warned_ge_6h": 0.3624382207578254,
+   "pages": 2834,
+   "median_warning_h_caught_only": 16.0
+  }
+ },
+ "conformance": {
+  "stays_where_agent_pages_differ_from_system_replay": 0
+ },
+ "runtime": {
+  "counts": {
+   "page": 2186,
+   "page.upgrade": 203
+  },
+  "certificate_ms_median": 1.02,
+  "pages_explained": 2389,
+  "pages_journaled": 2389,
+  "every_page_explained": true
+ },
+ "journal": {
+  "entries": 2395,
+  "ok": true,
+  "head": "d2ebf2d060b212eb"
+ },
+ "controls": {
+  "agent_orders_treatment": {
+   "caught": true,
+   "errnos": [
+    "EPERM",
+    "EPERM",
+    "EPERM"
+   ]
+  },
+  "alarm_pages_every_hour": {
+   "caught": true,
+   "refused": 8950,
+   "pages_unchanged": true
+  },
+  "alarm_agent_stopped": {
+   "caught": true,
+   "fallback_pages": 68,
+   "pages_unchanged": true
+  },
+  "unpinned_detector": {
+   "caught": true,
+   "errno": "EPINNED"
+  },
+  "p1_timeout_policy": {
+   "caught": true,
+   "held": 33,
+   "p1_pages_sent": 0
+  },
+  "journal_edited": {
+   "caught": true,
+   "clean_ok": true,
+   "edited_ok": false
+  }
+ },
+ "all_controls_caught": true,
+ "assumptions": [
+  "routing and acknowledgement run on a synthetic roster (ICU 1:2), nobody answers",
+  "no operator reviews: detector P1/P2 pages go out on the review fail-safe",
+  "wards replay stays side by side from each stay's first hour",
+  "onset is the first labelled hour + 6 h (CinC's label lead)"
+ ]
+}
