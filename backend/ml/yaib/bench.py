@@ -325,7 +325,8 @@ def run(cohort: Cohort, cfg: TrainConfig = TrainConfig(), cv_repetitions: int = 
         memory_check: bool = True, feature_set: str = "base",
         resume_dir: Optional[str] = None, feature_store: Optional[str] = None,
         validation_only: bool = False, matrix_from: Optional[str] = None,
-        families: Optional[Sequence[str]] = None, validation_dir: Optional[str] = None) -> Dict[str, Any]:
+        families: Optional[Sequence[str]] = None, validation_dir: Optional[str] = None,
+        train_min_age: Optional[float] = None) -> Dict[str, Any]:
     """Every (repetition, fold) of YAIB's protocol. ``runs`` limits it to some pairs.
     ``predictions_dir`` writes each run's test predictions (rows: keep them in the lake).
     ``features_path`` keeps the feature matrix in a disk-backed memmap (also in the lake)
@@ -365,6 +366,8 @@ def run(cohort: Cohort, cfg: TrainConfig = TrainConfig(), cv_repetitions: int = 
             spec["matrix_from"] = matrix_from
         if families:
             spec["families"] = families
+        if train_min_age is not None:
+            spec["train_min_age"] = float(train_min_age)
         store = Checkpoints(resume_dir, spec)
         if feature_store is not None:
             # the store is the wider set's: the same matrix a run of that set shares
@@ -426,13 +429,22 @@ def run(cohort: Cohort, cfg: TrainConfig = TrainConfig(), cv_repetitions: int = 
         if cfg.target != "yaib":
             y_train = np.nan_to_num(training_target(y_all, stay, hour, cfg.target), nan=0.0)
         per_run: List[Dict[str, Any]] = []
+        # an age specialist fits and early-stops on stays this old or older only; every test
+        # (and, unfiltered, no validation) row outside that range is still predicted
+        old = None
+        if train_min_age is not None:
+            old = (cohort.sta.set_index(GROUP)["age"] >= float(train_min_age))
         for sp in SP.all_splits(labels, cv_repetitions, cv_folds, seed):
             if runs is not None and (sp.repetition, sp.fold) not in runs:
                 continue
             lab = np.isfinite(y_all)
             fitted = train_stays(sp.train, labels, cfg.train_fraction, sp.fingerprint())
+            val_stays = np.asarray(sp.val)
+            if old is not None:
+                fitted = fitted[old.reindex(fitted).fillna(False).to_numpy(dtype=bool)]
+                val_stays = val_stays[old.reindex(val_stays).fillna(False).to_numpy(dtype=bool)]
             tr = np.flatnonzero(np.isin(stay, fitted) & lab)
-            va = np.flatnonzero(np.isin(stay, sp.val) & lab)
+            va = np.flatnonzero(np.isin(stay, val_stays) & lab)
             te = np.flatnonzero(np.isin(stay, sp.test) & lab)
             y = np.nan_to_num(y_all, nan=0.0)
             vpath = (os.path.join(validation_dir, f"val_r{sp.repetition}_f{sp.fold}.parquet")
@@ -639,6 +651,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     r.add_argument("--save-validation", help="directory for per-run validation predictions (inside the lake)")
     r.add_argument("--target", choices=TARGETS, default=TrainConfig.target,
                    help="the label trees are trained on (validation and test stay YAIB's)")
+    r.add_argument("--train-min-age", type=float,
+                   help="an age specialist: fit and early-stop on stays at least this old; all test rows predicted")
     r.add_argument("--train-fraction", type=float, default=TrainConfig.train_fraction,
                    help="screening: fit on this share of each run's training stays (stratified)")
     f = sub.add_parser("adopt-features", help="share a checkpoint's committed matrix through a feature store")
@@ -684,7 +698,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                   predictions_dir=a.predictions, features_path=a.features, feature_set=a.feature_set,
                   resume_dir=a.resume_dir, feature_store=a.feature_store, validation_only=a.validation_only,
                   matrix_from=a.matrix_from, families=a.families.split(",") if a.families else None,
-                  validation_dir=a.save_validation)
+                  validation_dir=a.save_validation, train_min_age=a.train_min_age)
         m, v = res.get("yaib_metric"), res["validation_metric"]
         print(f"validation AUROC {v.get('val_auroc_mean', float('nan')):.4f} over {len(res['runs'])} runs")
         if runs is None and m is not None:
