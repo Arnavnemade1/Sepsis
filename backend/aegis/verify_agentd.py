@@ -235,6 +235,67 @@ def _enforce_only() -> bool:
         return True
 
 
+STORE = "f" * 64
+NEW = "stub:detector#000000000002"
+
+
+def forge_verdicts(subject: str = NEW, store: str = STORE, failed: str = ""):
+    """Verdicts shaped like ``services.verify`` ``Verdict.to_dict()``, with their evidence."""
+    evidence, verdicts = {}, []
+    for check in A.DEPLOY_REQUIRES:
+        ev = {"subject": subject if check in A.MODEL_CHECKS else "aegis@pinned", "check": check}
+        evidence[check] = ev
+        verdicts.append({"check": check, "passed": check != failed, "reasons": [], "evidence": A.evidence_digest(ev),
+                         "store": {"digest": store, "approved": True, "version": 1}, "journal": {"seq": 1}})
+    return verdicts, evidence
+
+
+def deploy_with(verdicts, evidence, admitted: bool = False) -> str:
+    rt, human = A.build(PINNED, ring=10_000)
+    old = StubDetector()
+    rt.spawn(old, human)
+    if admitted:
+        old.admit("w0-b0", np.array([0.1]), np.array([False]))
+        old.tick("w0-b0", 0)
+    try:
+        rt.deploy(StubDetector(NEW), verdicts, evidence, STORE, human)
+    except A.Refused as exc:
+        return exc.errno
+    deployed = rt.pinned == NEW and any(e.event == "detector.deploy" for e in rt.journal.entries)
+    try:                                          # the replaced detector can publish nothing
+        rt.observe(old, A.Observation("w0-b1", 0.0, 0.5, 0.5, 2))
+        return "OLD_STILL_PUBLISHES"
+    except A.Refused:
+        return "DEPLOYED" if deployed else "NOT_RECORDED"
+
+
+@check("deploy: a detector Forge's frozen layer passed on every required check replaces the old one")
+def _deploy_ok() -> bool:
+    return deploy_with(*forge_verdicts()) == "DEPLOYED"
+
+
+@check("deploy refused (EVERIFY): a required check missing, failed, from another store, or on other evidence")
+def _deploy_refused() -> bool:
+    v, e = forge_verdicts()
+    missing = deploy_with([x for x in v if x["check"] != "subgroup.noninferiority"], e)
+    failed = deploy_with(*forge_verdicts(failed="subgroup.noninferiority"))
+    other_store = deploy_with(*forge_verdicts(store="0" * 64))
+    v2, e2 = forge_verdicts()
+    e2["split.fingerprint"] = dict(e2["split.fingerprint"], leaked=True)
+    edited = deploy_with(v2, e2)
+    return [missing, failed, other_store, edited] == ["EVERIFY"] * 4
+
+
+@check("deploy refused (EVERIFY): the verdicts judged a different model")
+def _deploy_wrong_subject() -> bool:
+    return deploy_with(*forge_verdicts(subject="stub:some-other#3")) == "EVERIFY"
+
+
+@check("deploy refused (EBUSY) while a patient is being scored")
+def _deploy_busy() -> bool:
+    return deploy_with(*forge_verdicts(), admitted=True) == "EBUSY"
+
+
 def main(argv: Sequence[str] = ()) -> int:
     failed = 0
     for name, fn in CHECKS:
