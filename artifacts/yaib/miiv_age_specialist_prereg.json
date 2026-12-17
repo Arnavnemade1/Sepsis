@@ -1,0 +1,27 @@
+{
+ "schema": "prereg/1",
+ "analysis": "yaib_miiv_age_specialist",
+ "registered_before": "any fit or result of this analysis; the age-aware alarm lines (docs/MIIV_AGE_THRESHOLDS.md) showed the 80+ before-antibiotic gap needs a model that ranks older patients better",
+ "code": "backend/ml/scripts/yaib_miiv_age_specialist.py",
+ "question": "Does an older-patient specialist, blended in for stays aged 65 and over, rank those patients better on MIMIC-IV without costing the rest?",
+ "design": {
+  "general": "the configuration MIMIC-IV's 25 runs used (the sweep selection yaib-sweep-fef5dae), refitted on the development runs with validation predictions saved",
+  "specialist": "the same configuration, fitted and early-stopped only on training and validation stays aged 65 or over (bench run --train-min-age 65); it predicts every row",
+  "blend": "for stays aged 65 or over, 0.5 x general + 0.5 x specialist; every younger stay keeps the general score. The weight is fixed here and not tuned",
+  "runs": "development runs 0:0 and 0:1 only, validation stays only; no test row is read or scored by this screen",
+  "work": "fresh checkpoint directories; the 25 production fits and their predictions are not touched"
+ },
+ "statistics": {
+  "auroc": "hourly validation AUROC per run, overall and within each age band (18-44, 45-64, 65-79, 80+), for the general model and the blend",
+  "aggregate": "mean over the two runs; every per-run value is also reported",
+  "suppression": "counts below 11 are not reported"
+ },
+ "criteria": {
+  "S1": "80+ band: blend minus general validation AUROC is at least +0.003 on the mean and above 0 on both runs",
+  "S2": "65-79 band: blend minus general is at least 0 on the mean",
+  "S3": "all stays: blend minus general is at least -0.0005 on the mean"
+ },
+ "decision": "if S1, S2 and S3 all pass, the specialist goes to a separately registered 25-run test comparison against the current model, paired within each repetition and judged on AUROC within each age band. If any fails, the screen is published as a null and no test row is scored for it",
+ "publication": "the screen's numbers are published whether it passes or not",
+ "amendments": []
+}
