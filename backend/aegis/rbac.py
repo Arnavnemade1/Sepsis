@@ -162,14 +162,24 @@ FORBIDDEN_ELEVATION = frozenset({"order:treat", "order:clear", "order:approve_pr
 #: hospital's local code means (interop:configure) and sending data into the
 #: hospital (interop:ingest) are kept from it too: in the integration plane a
 #: model only ever PROPOSES, and that holds even when a chief asks the agent.
+#: Nor does it ever change what a patient receives: ordering treatment, rewriting an
+#: order and approving a protocol stay with a human, whoever the agent acts for. The
+#: agent may surface, explain and escalate; kernel/guarantees.py G2 proves it can't treat.
 AGENT_DENY = frozenset({"breakglass:invoke", "breakglass:review", "session:admin",
-                        "interop:configure", "interop:ingest"})
+                        "interop:configure", "interop:ingest",
+                        "order:treat", "order:clear", "order:approve_protocol"})
 
 # write-syscall name -> capability it requires (gates the existing trap gate)
 SYSCALL_CAP: Dict[str, str] = {
     "treat": "order:treat", "escalate": "order:escalate",
     "crisis": "drill:crisis", "clear": "order:clear",
 }
+
+#: Orchestrator actions that apply an order, and the capability each needs on top of
+#: its route's (POST /aegis/orchestrator/govern needs only order:escalate).
+GOVERN_CAP: Dict[str, str] = {"treat": "order:treat", "protocol": "order:treat"}
+#: The orchestrator drill ends in a certified order, so it needs order:treat too.
+SCENARIO_CAP = "order:treat"
 
 
 # --------------------------------------------------------------------------- #
