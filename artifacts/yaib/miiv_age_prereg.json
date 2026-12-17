@@ -1,0 +1,45 @@
+{
+ "schema": "prereg/1",
+ "analysis": "yaib_miiv_age_thresholds",
+ "registered_before": "any result of this analysis was computed; the published subgroup analysis (docs/MIIV_CLINICAL.md) already found the age gap at one shared alarm line",
+ "code": "backend/ml/scripts/yaib_miiv_age_thresholds.py",
+ "check": "backend/ml/scripts/verify_yaib_miiv_age_thresholds.py",
+ "question": "Can age-aware alarm lines close the age gap in false alarms and sensitivity that one shared line leaves, and what does each choice cost the other age bands?",
+ "data": {
+  "predictions": "the 25 saved MIMIC-IV test runs of our model, paired with YAIB's GRU rows by bench._join exactly as in yaib_miiv_clinical; only our model's scores are thresholded",
+  "stays": "age bands from YAIB's cohort (sta.parquet), first antibiotic from MIMIC-IV 2.2, both by yaib_miiv_clinical.stay_table",
+  "bands": ["18-44", "45-64", "65-79", "80+"],
+  "refit": "none; nothing is retrained"
+ },
+ "design": {
+  "cross_fitting": "each stay belongs to half int(sha256(str(stay_id)).hexdigest(), 16) % 2. A run's alarm lines are fitted on one half of its test stays and applied to the other half, in both directions, so no stay is scored by a line it helped set. Each test stay is scored once per run.",
+  "rules": {
+   "global": "one line per run: 15% of the fitting half's never-septic stays alarm (the published rule, now cross-fitted)",
+   "equal_false_alarms": "one line per run and age band: 15% of the band's never-septic stays in the fitting half alarm",
+   "equal_sensitivity": "one line per run and age band: the band's sensitivity in the fitting half equals the global rule's overall sensitivity in that half"
+  },
+  "fallback": "a band with fewer than 100 never-septic stays (equal_false_alarms) or 20 septic stays (equal_sensitivity) in a fitting half uses the global line; the number of fallbacks is reported",
+  "threshold": "the smallest score t such that the weighted share of the fitted stays scoring above t is at most the target share"
+ },
+ "statistics": {
+  "alarm": "a stay alarms if any hour's score exceeds its line",
+  "false_alarm_rate": "share of never-septic stays that alarm",
+  "sensitivity": "share of septic stays that alarm",
+  "caught_before_antibiotics": "share of septic stays with an alarm on an hour ending at or before the first antibiotic (all hours when none is recorded)",
+  "alarm_rate": "share of all stays that alarm",
+  "aggregation": "each run's metrics, averaged over the 25 runs",
+  "bootstrap": "test stays resampled within each repetition, 1000 draws, numpy default_rng(0); the alarm lines are refitted inside every draw, so the intervals include the uncertainty of fitting them",
+  "comparisons": "under each rule, each age band minus the largest band (by stays), Bonferroni-corrected over the bands compared; each age-aware rule minus the global rule, per band, 95%",
+  "suppression": "counts below 11 are not reported; a group with fewer than 11 septic stays gets no metrics"
+ },
+ "criteria": {
+  "B1": "equal_false_alarms closes the false-alarm gap: for 65-79 and 80+, false-alarm rate minus the reference band is within 1.0 point and not flagged",
+  "B2": "equal_false_alarms keeps the overall budget: overall false-alarm rate within 15% plus or minus 0.5 points",
+  "C1": "equal_sensitivity closes the sensitivity gap: for 80+, sensitivity minus the reference band is within 2.0 points and not flagged"
+ },
+ "expected_costs": "a band with more false alarms gets a higher line under equal_false_alarms, so its sensitivity should fall; equal_sensitivity should raise its false alarms. Both costs are published with their intervals whatever the criteria say.",
+ "not_addressed": "no threshold rule changes how well the model ranks patients within a band, so the AUROC gap (65-79 and 80+) is untouched; closing it needs a model change, which is a separate registration",
+ "decision": "which rule, if any, goes into the deployed detector is Arnav's call; this analysis reports the trade-offs and does not choose",
+ "publication": "every cell is published in docs/MIIV_AGE_THRESHOLDS.md, passed or not",
+ "amendments": []
+}
