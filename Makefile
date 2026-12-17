@@ -302,6 +302,8 @@ verify-os:
 	$(PY) -m backend.aegis.verify_fastpaths
 	$(PY) -m backend.aegis.paging.verify_paging
 	$(PY) -m backend.ml.scripts.verify_system_replay
+	$(PY) -m backend.aegis.kernel.verify_guarantees
+	$(PY) -m backend.aegis.verify_agentd
 	$(PY) -m backend.aegis.rooms.verify_rooms
 	$(PY) -m backend.aegis.interop.verify_interop
 	$(PY) -m backend.aegis.verify_ward_risk
