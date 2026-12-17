@@ -18,7 +18,11 @@ MODES (``AEGIS_GATE_MODE``)
     audit    every call is served; what WOULD have been refused is counted and
              journalled. This is how the gate ships first: the public deployment's
              pages do not send tokens yet, and a gate that broke them on day one
-             would be switched off rather than fixed.
+             would be switched off rather than fixed. One exception: a capability
+             the agent may never hold (``rbac.AGENT_DENY``: treatment, break-glass,
+             session and interface administration) is refused to the agent in audit
+             mode too (``enforcing``). The agent never arrives over HTTP, so this
+             breaks no page.
     off      no checks (tests only)
 
 WHAT THE GATE IS NOT. It is a reference monitor in one process, enforced by
@@ -44,7 +48,7 @@ from backend.aegis.kernel.abi import ABI, ABIEntry
 from backend.aegis.kernel.journal import INFO, NOTICE, WARN, Journal, KJOURNAL
 from backend.aegis.kernel.users import (CURRENT, GUEST, AuthError, Credential,
                                         PermissionDenied, UserDB)
-from backend.aegis.rbac import CAP_MIN_RING
+from backend.aegis.rbac import AGENT_DENY, CAP_MIN_RING
 
 MODES = ("off", "audit", "enforce")
 WS_PROTOCOL = "aegis"                       # the subprotocol the server selects
@@ -103,6 +107,12 @@ class Gate:
             c = GUEST
             return Credential(**{**c.__dict__, "auth_error": str(exc)})
 
+    def enforcing(self, cred: Credential, cap: Optional[str] = None) -> bool:
+        """Whether a refusal of ``cap`` to ``cred`` is returned rather than served: always in
+        enforce mode; in audit mode only for the agent asking for a capability it may never hold."""
+        return self.mode == "enforce" or (self.mode == "audit" and getattr(cred, "kind", "") == "agent"
+                                          and cap in AGENT_DENY)
+
     def decide(self, cred: Credential, entry: Optional[ABIEntry]) -> Decision:
         if self.mode == "off":
             return Decision(True, True, entry, cred)
@@ -122,7 +132,7 @@ class Gate:
                       f"{entry.cap} (ring {need})"
                       + (" — the session is locked" if cred.locked else ""))
             errno = "EPERM"
-        return Decision(ok, self.mode == "audit", entry, cred, reason, errno)
+        return Decision(ok, not self.enforcing(cred, entry.cap), entry, cred, reason, errno)
 
     def record(self, d: Decision, overhead_ns: int, status: int = 0) -> None:
         e = d.entry
@@ -188,12 +198,12 @@ class Gate:
         now = time.time()
         if now - self._dedupe.get(key, 0.0) >= 60.0:
             self._dedupe[key] = now
-            self.journal.append("syscall", "gate.deny" if self.mode == "enforce"
-                                else "gate.would_deny",
-                                severity=WARN if self.mode == "enforce" else NOTICE,
+            enf = self.enforcing(cred, cap)
+            self.journal.append("syscall", "gate.deny" if enf else "gate.would_deny",
+                                severity=WARN if enf else NOTICE,
                                 uid=cred.username, pid=cred.pid, capability=cap,
                                 what=what, mode=self.mode)
-        if self.mode == "enforce":
+        if self.enforcing(cred, cap):
             raise PermissionDenied(reason, cap, cred)
         return False
 
