@@ -17,6 +17,7 @@ from backend.api.schemas import (
     RbacLoginIn,
     SyscallIn,
 )
+from backend.aegis.rbac import GOVERN_CAP, SCENARIO_CAP
 from backend.aegis.server import (
     CAP_MIN_RING,
     GATE,
@@ -120,11 +121,27 @@ def orchestrator_attest() -> Dict[str, Any]:
     return orchestrator.attest()
 
 
+def _refuse_without(cap: str, what: str) -> Optional[Dict[str, Any]]:
+    """None if the caller holds ``cap``; otherwise the EPERM answer the route returns."""
+    try:
+        GATE.require(cap, _cred(), what=what)
+    except _PermissionDenied as exc:
+        return {"allowed": False, "errno": "EPERM", "capability": cap,
+                "detail": f"refused by the kernel gate: {exc}"}
+    return None
+
+
 @router.post("/aegis/orchestrator/govern")
 def orchestrator_govern(payload: GovernIn) -> Dict[str, Any]:
     """Route a single action through the non-maleficence invariant. Returns its
     certificate (allowed → applied; blocked → nothing mutates). Every call is
-    appended to the attestation ledger."""
+    appended to the attestation ledger. An action that applies an order (GOVERN_CAP)
+    needs its own capability on top of the route's, as a trap syscall does."""
+    cap = GOVERN_CAP.get((payload.action or "").lower().strip())
+    if cap is not None:
+        refused = _refuse_without(cap, f"govern {payload.action}")
+        if refused is not None:
+            return refused
     cert = orchestrator.govern(payload.layer, payload.action,
                                {k: v for k, v in payload.payload.items()},
                                target=payload.target)
@@ -135,7 +152,11 @@ def orchestrator_govern(payload: GovernIn) -> Dict[str, Any]:
 def orchestrator_scenario(bed: Optional[str] = None) -> Dict[str, Any]:
     """The demo cascade: induce a sepsis crisis in a wing bed and walk the governed
     response sensor→bed→wing→global→governance, ending in a signed, Z3-certified,
-    immutably-logged order. A deliberate drill on the live wing (clear via syscalls)."""
+    immutably-logged order. A deliberate drill on the live wing (clear via syscalls).
+    It ends in an order, so it needs order:treat on top of the route's drill:crisis."""
+    refused = _refuse_without(SCENARIO_CAP, "orchestrator scenario")
+    if refused is not None:
+        return refused
     beds = getattr(cluster, "node_ids", [])
     if not beds:
         return {"status": "error", "detail": "no wing beds available"}
