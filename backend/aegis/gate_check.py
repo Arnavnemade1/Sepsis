@@ -35,6 +35,8 @@ COVERED = (
     "backend/aegis/kernel/policy.py",
     "backend/aegis/kernel/abi.py",
     "backend/aegis/kernel/abi_table.json",
+    "backend/aegis/kernel/gate.py",
+    "backend/api/routes/governance.py",
     "backend/aegis/kernel/users.py",
     "backend/aegis/rbac.py",
     "backend/aegis/paging/policy.py",

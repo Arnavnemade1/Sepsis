@@ -2,15 +2,17 @@
  "schema": "aegis_gate_manifest/1",
  "about": "sha256 of every file the gate proofs read. Regenerated only by a human commit; gate_check refuses to run on sources that differ.",
  "files": {
-  "backend/aegis/gate_check.py": "bbd3a3ddd24adabef8c564c8a6e985319cdeefa4fe403607ea381cc85261a750",
-  "backend/aegis/kernel/guarantees.py": "172db837d239846a3910dd2995c56b7bda99df036e9e4c67a5e419d0edd2250c",
+  "backend/aegis/gate_check.py": "b3e077fe5a2ad3d333b08044591db82292b718de2457e40b9f7026cb0e50a7af",
+  "backend/aegis/kernel/guarantees.py": "c3d77840b27b3a9ca20dff2803177fd65277847270c8ef8c35a3731e5f93fca6",
   "backend/aegis/kernel/policy.py": "41919d91956c81c7d3eeaafcbb3e7ceedc229cc7cf7e5e9a819dcc3f2190e48f",
   "backend/aegis/kernel/abi.py": "9de1cce82efa15e1f39a940aa575900c67d76ec1ad043b6d99a04ef89ea65285",
   "backend/aegis/kernel/abi_table.json": "77bbf73a767510239c58e9892dcb580b654dff6f4bf59758b8253bc1ee086284",
+  "backend/aegis/kernel/gate.py": "406bf4b2a9b2843737634816bd3b472e53ba5d86db75d9a243d573777fa21727",
+  "backend/api/routes/governance.py": "a905e5ac9bc3e1dea7f5715f70a5febe89ad3cd665d0366b3a42af2376dbc924",
   "backend/aegis/kernel/users.py": "5ba97f7b3dbd75dbb2236a9f438d4e2b4ced889d71cc84b10acdfd4a53d6dfe8",
-  "backend/aegis/rbac.py": "c928bdd66e0887bc6dddfb5eebf11194ea8d0ebb4b346f3a31be5e913f0f5137",
+  "backend/aegis/rbac.py": "a9a93bc5b865ac833cf988e9c0fdb0172d812c482a7e447b9da9088df435ce84",
   "backend/aegis/paging/policy.py": "bdda257504aa24a317d88184d149ea5db9d19904767aa45261459922f032d2b8",
   "backend/aegis/z3lock.py": "395ec6bd24b81cc6194883906dc1c15f48aa6090fd10bae1559dae987d6fa7ae",
-  "artifacts/aegis/agent_reach.json": "f17f0315210379a6f6567d5fb93a6669743d78fdc1a2a423a82aaceb67f67ba4"
+  "artifacts/aegis/agent_reach.json": "6e762b02d5b92938fab3b767a96371b289902eb1f737bd93714d8ad12f48a8ec"
  }
 }

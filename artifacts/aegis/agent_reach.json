@@ -43,10 +43,8 @@
    "simulate[stage]",
    "sys.kill",
    "syscall",
-   "trap.clear",
    "trap.crisis",
-   "trap.escalate",
-   "trap.treat"
+   "trap.escalate"
   ],
   "chief": [
    "cds-services[service_id].feedback",
