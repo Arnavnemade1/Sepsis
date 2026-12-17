@@ -7,9 +7,10 @@ with free variables, ``unsat`` is the proof, and ``sat`` returns the exact witne
   G1  agent_actions_published   ∃ r s. reach(r, s) ∧ acts(s) ∧ ¬published(r, s)
       Dr. Aegis, acting for role r, can take exactly the actions published in
       ``artifacts/aegis/agent_reach.json`` and no others. An action is a write or egress
-      syscall in the ABI table, or a trap syscall (treat, escalate, crisis, clear) reached
-      through the agent's ``syscall`` tool, which needs both the syscall route's capability
-      and the trap's own.
+      syscall in the ABI table, or an action a route refines with a capability of its own:
+      a trap syscall (treat, escalate, crisis, clear) through ``/aegis/syscall``, and the
+      orchestrator's order-applying ``govern`` actions and drill. Each needs both its route's
+      capability and its own.
   G2  agent_never_treats        ∃ r s. reach(r, s) ∧ treatment(s)
       No action the agent can reach, for any role, changes what a patient receives:
       no syscall needing ``order:treat``, ``order:clear`` or ``order:approve_protocol``.
@@ -38,11 +39,13 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from z3 import And, BoolSort, Const, EnumSort, Function, If, Not, Real, Solver, Sum, sat, unsat
 
-from backend.aegis.rbac import GRANTS, SYSCALL_CAP
+from backend.aegis.rbac import GOVERN_CAP, GRANTS, SCENARIO_CAP, SYSCALL_CAP
 from backend.aegis.z3lock import z3_guarded
 
 TREATMENT_CAPS = frozenset({"order:treat", "order:clear", "order:approve_protocol"})
 SYSCALL_ROUTE = ("POST", "/aegis/syscall")
+GOVERN_ROUTE = ("POST", "/aegis/orchestrator/govern")
+SCENARIO_ROUTE = ("POST", "/aegis/orchestrator/scenario")
 REACH_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                           "artifacts", "aegis", "agent_reach.json")
 HOUR_S = 3600.0
@@ -56,11 +59,17 @@ class Action:
 
 
 def actions(abi: Any) -> List[Action]:
-    """Every write and egress syscall in the ABI table, plus the trap syscalls."""
+    """Every write and egress syscall in the ABI table, plus each action a route refines with a
+    capability of its own: the trap syscalls, and the orchestrator's order-applying actions."""
     out = [Action(e.name, e.cap) for e in abi.entries if e.klass in ("write", "egress")]
-    route = next((e for e in abi.entries if (e.method, e.path) == SYSCALL_ROUTE), None)
-    for trap, cap in sorted(SYSCALL_CAP.items()):
-        out.append(Action(f"trap.{trap}", cap, route.cap if route is not None else cap))
+    by_route = {(e.method, e.path): e for e in abi.entries}
+    refined = [(SYSCALL_ROUTE, "trap", sorted(SYSCALL_CAP.items())),
+               (GOVERN_ROUTE, "govern", sorted(GOVERN_CAP.items())),
+               (SCENARIO_ROUTE, "scenario", [("order", SCENARIO_CAP)])]
+    for key, prefix, items in refined:
+        route = by_route.get(key)
+        for act, cap in items:
+            out.append(Action(f"{prefix}.{act}", cap, route.cap if route is not None else cap))
     return out
 
 
