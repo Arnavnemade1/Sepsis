@@ -61,6 +61,9 @@ PROPOSABLE = PAGE_ACTIONS + UPGRADE_ACTIONS + (DE.RECROSS,)
 #: Forge's adoption kinds ``model`` and ``aegis_deploy`` (services/verify/frozen/adoption.json)
 MODEL_CHECKS = ("split.fingerprint", "selection.validation_only", "subgroup.noninferiority")
 DEPLOY_REQUIRES = MODEL_CHECKS + ("aegis.gate_guarantees", "aegis.agent_scope")
+#: the Forge check store Aegis trusts (subgroup check with the 0.01 margin); its verdicts
+#: count only once a person has approved it, so until then every deploy is EVERIFY
+PINNED_STORE = "2cf3c4ddee8a35fb1a535d55e0b298d358a40cc37d03797bc26aedae9cab04bc"
 
 
 def evidence_digest(obj: Any) -> str:
@@ -382,7 +385,8 @@ class Runtime:
 
     # -- deployment: only what Forge's frozen layer passed ---------------------- #
     def deploy(self, candidate: DetectorAgent, verdicts: Sequence[Dict[str, Any]],
-               evidence: Dict[str, Dict[str, Any]], store_digest: str, on_behalf_of: Credential) -> int:
+               evidence: Dict[str, Dict[str, Any]], store_digest: str = PINNED_STORE,
+               on_behalf_of: Optional[Credential] = None) -> int:
         """Replace the running detector with ``candidate``, if and only if Forge's frozen
         verification layer passed every check in :data:`DEPLOY_REQUIRES` for it.
 
@@ -413,6 +417,8 @@ class Runtime:
                 bad(f"the evidence for {check} is not the evidence its verdict was given")
             if check in MODEL_CHECKS and ev.get("subject") != candidate.detector_id:
                 bad(f"{check} judged {ev.get('subject')!r}, not {candidate.detector_id!r}")
+        if on_behalf_of is None:
+            raise ValueError("deploy needs the clinician the detector acts for")
         old = self.detector
         if old is not None:
             self.procs.signal(old.pid, SIGTERM)
